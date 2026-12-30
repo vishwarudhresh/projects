@@ -1,0 +1,15 @@
+  addr  word      fields                                        instruction
+000000  00500093  I  imm=5      rs1=0  f3=000 rd=1              addi x1, x0, 5
+000004  ffd00113  I  imm=-3     rs1=0  f3=000 rd=2              addi x2, x0, -3
+000008  002081b3  R  f7=0000000 rs2=2  rs1=1  f3=000 rd=3       add x3, x1, x2
+00000c  00302823  S  imm=16     rs2=3  rs1=0  f3=010            sw x3, 16(x0)
+000010  01002203  I  imm=16     rs1=0  f3=010 rd=4              lw x4, 16(x0)
+000014  123452b7  U  imm=0x12345 rd=5                           lui x5, 0x12345
+000018  00000317  U  imm=0x00000 rd=6                           auipc x6, 0
+00001c  00418463  B  imm=8      rs2=4  rs1=3  f3=000            beq x3, x4, skip
+000020  06300393  I  imm=99     rs1=0  f3=000 rd=7              addi x7, x0, 99
+000024  00c0046f  J  imm=12     rd=8                            jal x8, func
+000028  00100493  I  imm=1      rs1=0  f3=000 rd=9              addi x9, x0, 1
+00002c  00000063  B  imm=0      rs2=0  rs1=0  f3=000            beq x0, x0, done
+000030  02a00513  I  imm=42     rs1=0  f3=000 rd=10             addi x10, x0, 42
+000034  00040067  I  imm=0      rs1=8  f3=000 rd=0              jalr x0, 0(x8)

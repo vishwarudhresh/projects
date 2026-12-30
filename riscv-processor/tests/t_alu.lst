@@ -1,0 +1,45 @@
+  addr  word      fields                                        instruction
+000000  123450b7  U  imm=0x12345 rd=1                           lui x1, 0x12345
+000004  67808093  I  imm=1656   rs1=1  f3=000 rd=1              addi x1, x1, 1656
+000008  fff00113  I  imm=-1     rs1=0  f3=000 rd=2              addi x2, x0, -1
+00000c  00100193  I  imm=1      rs1=0  f3=000 rd=3              addi x3, x0, 1
+000010  80000237  U  imm=0x80000 rd=4                           lui x4, 0x80000
+000014  f0f0feb7  U  imm=0xf0f0f rd=29                          lui x29, 0xf0f0f
+000018  0f0e8e93  I  imm=240    rs1=29 f3=000 rd=29             addi x29, x29, 240
+00001c  01f00a13  I  imm=31     rs1=0  f3=000 rd=20             addi x20, x0, 31
+000020  00400a93  I  imm=4      rs1=0  f3=000 rd=21             addi x21, x0, 4
+000024  02100b13  I  imm=33     rs1=0  f3=000 rd=22             addi x22, x0, 33
+000028  003082b3  R  f7=0000000 rs2=3  rs1=1  f3=000 rd=5       add x5, x1, x3
+00002c  40118333  R  f7=0100000 rs2=1  rs1=3  f3=000 rd=6       sub x6, x3, x1
+000030  01d0f3b3  R  f7=0000000 rs2=29 rs1=1  f3=111 rd=7       and x7, x1, x29
+000034  01d0e433  R  f7=0000000 rs2=29 rs1=1  f3=110 rd=8       or x8, x1, x29
+000038  01d0c4b3  R  f7=0000000 rs2=29 rs1=1  f3=100 rd=9       xor x9, x1, x29
+00003c  01509533  R  f7=0000000 rs2=21 rs1=1  f3=001 rd=10      sll x10, x1, x21
+000040  014255b3  R  f7=0000000 rs2=20 rs1=4  f3=101 rd=11      srl x11, x4, x20
+000044  41425633  R  f7=0100000 rs2=20 rs1=4  f3=101 rd=12      sra x12, x4, x20
+000048  4150d6b3  R  f7=0100000 rs2=21 rs1=1  f3=101 rd=13      sra x13, x1, x21
+00004c  00312733  R  f7=0000000 rs2=3  rs1=2  f3=010 rd=14      slt x14, x2, x3
+000050  003137b3  R  f7=0000000 rs2=3  rs1=2  f3=011 rd=15      sltu x15, x2, x3
+000054  01619b33  R  f7=0000000 rs2=22 rs1=3  f3=001 rd=22      sll x22, x3, x22
+000058  fff08813  I  imm=-1     rs1=1  f3=000 rd=16             addi x16, x1, -1
+00005c  00012893  I  imm=0      rs1=2  f3=010 rd=17             slti x17, x2, 0
+000060  fff1b913  I  imm=-1     rs1=3  f3=011 rd=18             sltiu x18, x3, -1
+000064  fff0c993  I  imm=-1     rs1=1  f3=100 rd=19             xori x19, x1, -1
+000068  0f00eb93  I  imm=240    rs1=1  f3=110 rd=23             ori x23, x1, 0x0F0
+00006c  0ff0fc13  I  imm=255    rs1=1  f3=111 rd=24             andi x24, x1, 0x0FF
+000070  01f19c93  I  imm=31     rs1=3  f3=001 rd=25             slli x25, x3, 31
+000074  01c15d13  I  imm=28     rs1=2  f3=101 rd=26             srli x26, x2, 28
+000078  40025d93  I  imm=1024   rs1=4  f3=101 rd=27             srai x27, x4, 0
+00007c  404ede13  I  imm=1028   rs1=29 f3=101 rd=28             srai x28, x29, 4
+000080  00009f13  I  imm=0      rs1=1  f3=001 rd=30             slli x30, x1, 0
+000084  00500013  I  imm=5      rs1=0  f3=000 rd=0              addi x0, x0, 5
+000088  00108033  R  f7=0000000 rs2=1  rs1=1  f3=000 rd=0       add x0, x1, x1
+00008c  fffff037  U  imm=0xfffff rd=0                           lui x0, 0xFFFFF
+000090  00000033  R  f7=0000000 rs2=0  rs1=0  f3=000 rd=0       add x0, x0, x0
+000094  00000013  I  imm=0      rs1=0  f3=000 rd=0              addi x0, x0, 0
+000098  00000013  I  imm=0      rs1=0  f3=000 rd=0              addi x0, x0, 0
+00009c  00000013  I  imm=0      rs1=0  f3=000 rd=0              addi x0, x0, 0
+0000a0  00006fb7  U  imm=0x00006 rd=31                          lui x31, 0x6
+0000a4  00df8f93  I  imm=13     rs1=31 f3=000 rd=31             addi x31, x31, 13
+0000a8  3ff02e23  S  imm=1020   rs2=31 rs1=0  f3=010            sw x31, 0x3FC(x0)
+0000ac  00000063  B  imm=0      rs2=0  rs1=0  f3=000            beq x0, x0, done

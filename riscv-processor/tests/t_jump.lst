@@ -1,0 +1,30 @@
+  addr  word      fields                                        instruction
+000000  00c0006f  J  imm=12     rd=0                            jal x0, main
+000004  00700713  I  imm=7      rs1=0  f3=000 rd=14             addi x14, x0, 7
+000008  00068067  I  imm=0      rs1=13 f3=000 rd=0              jalr x0, 0(x13)
+00000c  12345137  U  imm=0x12345 rd=2                           lui x2, 0x12345
+000010  fffff1b7  U  imm=0xfffff rd=3                           lui x3, 0xFFFFF
+000014  00000217  U  imm=0x00000 rd=4                           auipc x4, 0
+000018  00001297  U  imm=0x00001 rd=5                           auipc x5, 1
+00001c  deadc337  U  imm=0xdeadc rd=6                           lui x6, 0xDEADC
+000020  eef30313  I  imm=-273   rs1=6  f3=000 rd=6              addi x6, x6, -273
+000024  deadc7b7  U  imm=0xdeadc rd=15                          lui x15, 0xdeadc
+000028  eef78793  I  imm=-273   rs1=15 f3=000 rd=15             addi x15, x15, -273
+00002c  040000ef  J  imm=64     rd=1                            jal x1, func
+000030  00138393  I  imm=1      rs1=7  f3=000 rd=7              addi x7, x7, 1
+000034  0080006f  J  imm=8      rd=0                            jal x0, skip
+000038  06438393  I  imm=100    rs1=7  f3=000 rd=7              addi x7, x7, 100
+00003c  00000417  U  imm=0x00000 rd=8                           auipc x8, 0
+000040  014404e7  I  imm=20     rs1=8  f3=000 rd=9              jalr x9, 20(x8)
+000044  06438393  I  imm=100    rs1=7  f3=000 rd=7              addi x7, x7, 100
+000048  06438393  I  imm=100    rs1=7  f3=000 rd=7              addi x7, x7, 100
+00004c  06438393  I  imm=100    rs1=7  f3=000 rd=7              addi x7, x7, 100
+000050  01d405e7  I  imm=29     rs1=8  f3=000 rd=11             jalr x11, 0x1D(x8)
+000054  06438393  I  imm=100    rs1=7  f3=000 rd=7              addi x7, x7, 100
+000058  fadff6ef  J  imm=-84    rd=13                           jal x13, back
+00005c  00006fb7  U  imm=0x00006 rd=31                          lui x31, 0x6
+000060  00df8f93  I  imm=13     rs1=31 f3=000 rd=31             addi x31, x31, 13
+000064  3ff02e23  S  imm=1020   rs2=31 rs1=0  f3=010            sw x31, 0x3FC(x0)
+000068  00000063  B  imm=0      rs2=0  rs1=0  f3=000            beq x0, x0, done
+00006c  02a00613  I  imm=42     rs1=0  f3=000 rd=12             addi x12, x0, 42
+000070  00008067  I  imm=0      rs1=1  f3=000 rd=0              jalr x0, 0(ra)

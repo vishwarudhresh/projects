@@ -1,0 +1,31 @@
+  addr  word      fields                                        instruction
+000000  00100413  I  imm=1      rs1=0  f3=000 rd=8              addi s0, x0, 1
+000004  00200493  I  imm=2      rs1=0  f3=000 rd=9              addi s1, x0, 2
+000008  00b00913  I  imm=11     rs1=0  f3=000 rd=18             addi s2, x0, 11
+00000c  20000993  I  imm=512    rs1=0  f3=000 rd=19             addi s3, x0, 512
+000010  00040513  I  imm=0      rs1=8  f3=000 rd=10             addi a0, s0, 0
+000014  00048593  I  imm=0      rs1=9  f3=000 rd=11             addi a1, s1, 0
+000018  044000ef  J  imm=68     rd=1                            jal ra, mul
+00001c  00050413  I  imm=0      rs1=10 f3=000 rd=8              addi s0, a0, 0
+000020  0089a023  S  imm=0      rs2=8  rs1=19 f3=010            sw s0, 0(s3)
+000024  00498993  I  imm=4      rs1=19 f3=000 rd=19             addi s3, s3, 4
+000028  00148493  I  imm=1      rs1=9  f3=000 rd=9              addi s1, s1, 1
+00002c  ff2492e3  B  imm=-28    rs2=18 rs1=9  f3=001            bne s1, s2, fact
+000030  00376337  U  imm=0x00376 rd=6                           lui t1, 0x376
+000034  f0030313  I  imm=-256   rs1=6  f3=000 rd=6              addi t1, t1, -256
+000038  00641a63  B  imm=20     rs2=6  rs1=8  f3=001            bne s0, t1, fail
+00003c  00006fb7  U  imm=0x00006 rd=31                          lui x31, 0x6
+000040  00df8f93  I  imm=13     rs1=31 f3=000 rd=31             addi x31, x31, 13
+000044  3ff02e23  S  imm=1020   rs2=31 rs1=0  f3=010            sw x31, 0x3FC(x0)
+000048  00000063  B  imm=0      rs2=0  rs1=0  f3=000            beq x0, x0, done
+00004c  00001fb7  U  imm=0x00001 rd=31                          lui x31, 0x1
+000050  badf8f93  I  imm=-1107  rs1=31 f3=000 rd=31             addi x31, x31, -1107
+000054  3ff02e23  S  imm=1020   rs2=31 rs1=0  f3=010            sw x31, 0x3FC(x0)
+000058  00000063  B  imm=0      rs2=0  rs1=0  f3=000            beq x0, x0, fail_l
+00005c  00000293  I  imm=0      rs1=0  f3=000 rd=5              addi t0, x0, 0
+000060  00058863  B  imm=16     rs2=0  rs1=11 f3=000            beq a1, x0, mul_end
+000064  00a282b3  R  f7=0000000 rs2=10 rs1=5  f3=000 rd=5       add t0, t0, a0
+000068  fff58593  I  imm=-1     rs1=11 f3=000 rd=11             addi a1, a1, -1
+00006c  ff5ff06f  J  imm=-12    rd=0                            jal x0, mul_lp
+000070  00028513  I  imm=0      rs1=5  f3=000 rd=10             addi a0, t0, 0
+000074  00008067  I  imm=0      rs1=1  f3=000 rd=0              jalr x0, 0(ra)

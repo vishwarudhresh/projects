@@ -1,0 +1,6 @@
+sim/
+work/
+transcript
+*.wlf
+*.vcd
+*.ucdb

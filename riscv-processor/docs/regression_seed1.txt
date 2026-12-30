@@ -1,0 +1,259 @@
+Regression snapshot (make regress, both cores, Questa 2026.1, SEED=1, NUM_RANDOM=500) - 2026-12-29
+
+ASM SELFTEST PASS
+tests/t_hazard.s: 83 words, 23 expectations -> tests/t_hazard.hex/.lst/.exp
+make[2]: warning: -j1 forced in submake: resetting jobserver mode.
+LINT CLEAN
+[riscv_core]
+[ENV] seed=1, 9 directed + 500 random programs
+[ENV] 94008 instructions retired in 94008 cycles (CPI 1.00), 0 driver timeouts, 172 mid-run resets
+==================== SCOREBOARD ====================
+  programs:     681 passed, 0 failed
+  instructions: 94008 compared, 0 mismatches
+  final state:  0 programs with register/memory differences
+  ref model illegal instructions: 0
+  SCOREBOARD CLEAN
+====================================================
+==================== COVERAGE ======================
+  retirements sampled: 94008
+  opcode                             100.00%
+  funct3/funct7 per opcode           100.00%
+    R-type ops                       100.00%
+    I-type ops                       100.00%
+    srli/srai                        100.00%
+    loads                            100.00%
+    stores                           100.00%
+    branches                         100.00%
+  ALU operations                     100.00%
+    each op                          100.00%
+    slt/sltu result 0 and 1          100.00%
+    sra keeps negative sign          100.00%
+  shift-imm kind x amount            100.00%
+  branch type x taken                100.00%
+    type x taken direction           100.00%
+  register usage                     100.00%
+    rd                               100.00%
+    rs1                              100.00%
+    rs2                              100.00%
+  immediates                         100.00%
+    I imm (min/max/0/-1/+/-)         100.00%
+    shift amount (0/31/mid)          100.00%
+    U imm (0/max/msb/low/high)       100.00%
+  load/store size and sign           100.00%
+    load type x sign bit             100.00%
+    store size                       100.00%
+    load size x byte lane            100.00%
+    store size x byte lane           100.00%
+  x0 write per class                 100.00%
+  back-to-back RAW                   100.00%
+  TOTAL (all covergroups)            100.00%
+====================================================
+bin-level coverage report: sim/rand_single/coverage_bins.txt
+[riscv_core_pipe]
+[ENV] seed=1, 9 directed + 500 random programs
+[ENV] 91203 instructions retired in 111611 cycles (CPI 1.22), 0 driver timeouts, 172 mid-run resets
+==================== SCOREBOARD ====================
+  programs:     681 passed, 0 failed
+  instructions: 91203 compared, 0 mismatches
+  final state:  0 programs with register/memory differences
+  ref model illegal instructions: 0
+  SCOREBOARD CLEAN
+====================================================
+==================== COVERAGE ======================
+  retirements sampled: 91203
+  opcode                             100.00%
+  funct3/funct7 per opcode           100.00%
+    R-type ops                       100.00%
+    I-type ops                       100.00%
+    srli/srai                        100.00%
+    loads                            100.00%
+    stores                           100.00%
+    branches                         100.00%
+  ALU operations                     100.00%
+    each op                          100.00%
+    slt/sltu result 0 and 1          100.00%
+    sra keeps negative sign          100.00%
+  shift-imm kind x amount            100.00%
+  branch type x taken                100.00%
+    type x taken direction           100.00%
+  register usage                     100.00%
+    rd                               100.00%
+    rs1                              100.00%
+    rs2                              100.00%
+  immediates                         100.00%
+    I imm (min/max/0/-1/+/-)         100.00%
+    shift amount (0/31/mid)          100.00%
+    U imm (0/max/msb/low/high)       100.00%
+  load/store size and sign           100.00%
+    load type x sign bit             100.00%
+    store size                       100.00%
+    load size x byte lane            100.00%
+    store size x byte lane           100.00%
+  x0 write per class                 100.00%
+  back-to-back RAW                   100.00%
+  TOTAL (all covergroups)            100.00%
+====================================================
+==================== PIPELINE ======================
+  load-use stalls 1699, taken branches/jumps 8579 (2 cycles each)
+  forwarding, operand a / b          100.00%
+  double match, WB->ID bypass, x0    100.00%
+  load-use: class x operand          100.00%
+  forwarding into branch / store     100.00%
+  forwarding into an address         100.00%
+  in flight at a mid-run reset       100.00%
+  redirect kinds, squashed writes    100.00%
+  PIPELINE TOTAL                     100.00%
+====================================================
+bin-level coverage report: sim/rand_pipe/coverage_bins.txt
+RESULT: PASS t_alu      checks=28  instrs=44   cycles=44   CPI=1.00
+RESULT: PASS t_ldst     checks=25  instrs=46   cycles=46   CPI=1.00
+RESULT: PASS t_branch   checks=8   instrs=99   cycles=99   CPI=1.00
+RESULT: PASS t_jump     checks=15  instrs=24   cycles=24   CPI=1.00
+RESULT: PASS t_fib      checks=7   instrs=221  cycles=221  CPI=1.00
+RESULT: PASS t_fact     checks=6   instrs=335  cycles=335  CPI=1.00
+RESULT: PASS t_sum      checks=4   instrs=82   cycles=82   CPI=1.00
+RESULT: PASS t_bubble   checks=9   instrs=293  cycles=293  CPI=1.00
+RESULT: PASS t_hazard   checks=24  instrs=70   cycles=70   CPI=1.00
+DIRECTED SUMMARY (riscv_core): 9 passed, 0 failed
+RESULT: PASS t_alu      checks=28  instrs=44   cycles=48   CPI=1.09
+RESULT: PASS t_ldst     checks=25  instrs=46   cycles=50   CPI=1.09
+RESULT: PASS t_branch   checks=8   instrs=99   cycles=151  CPI=1.53
+RESULT: PASS t_jump     checks=15  instrs=24   cycles=44   CPI=1.83
+RESULT: PASS t_fib      checks=7   instrs=221  cycles=283  CPI=1.28
+RESULT: PASS t_fact     checks=6   instrs=335  cycles=517  CPI=1.54
+RESULT: PASS t_sum      checks=4   instrs=82   cycles=114  CPI=1.39
+RESULT: PASS t_bubble   checks=9   instrs=293  cycles=434  CPI=1.48
+RESULT: PASS t_hazard   checks=24  instrs=70   cycles=101  CPI=1.44
+DIRECTED SUMMARY (riscv_core_pipe): 9 passed, 0 failed
+alu: ALU_TB PASS
+data_mem: DATA_MEM_TB PASS
+instr_mem: INSTR_MEM_TB PASS
+reg_file: PASS;PASS;PASS
+pc: PC_TB PASS (111 checks)
+control: CONTROL_TB PASS (169 checks)
+branch_unit: BRANCH_UNIT_TB PASS (17 checks)
+imm_gen: IMM_GEN_TB PASS
+forward_unit: FORWARD_UNIT_TB PASS (1025 checks)
+hazard_unit: HAZARD_UNIT_TB PASS (1408 checks)
+# CORE_SMOKE_TB PASS
+REGRESSION PASSED
+
+real	5m26.174s
+user	0m59.062s
+sys	0m17.488s
+
+Long runs, pipelined core, 2,000 random programs each. Run just before the last t_hazard additions.
+
+[riscv_core_pipe]
+[ENV] seed=2027, 9 directed + 2000 random programs
+[ENV] 362645 instructions retired in 441716 cycles (CPI 1.22), 0 driver timeouts, 645 mid-run resets
+==================== SCOREBOARD ====================
+  programs:     2654 passed, 0 failed
+  instructions: 362645 compared, 0 mismatches
+  final state:  0 programs with register/memory differences
+  ref model illegal instructions: 0
+  SCOREBOARD CLEAN
+====================================================
+==================== COVERAGE ======================
+  retirements sampled: 362645
+  opcode                             100.00%
+  funct3/funct7 per opcode           100.00%
+    R-type ops                       100.00%
+    I-type ops                       100.00%
+    srli/srai                        100.00%
+    loads                            100.00%
+    stores                           100.00%
+    branches                         100.00%
+  ALU operations                     100.00%
+    each op                          100.00%
+    slt/sltu result 0 and 1          100.00%
+    sra keeps negative sign          100.00%
+  shift-imm kind x amount            100.00%
+  branch type x taken                100.00%
+    type x taken direction           100.00%
+  register usage                     100.00%
+    rd                               100.00%
+    rs1                              100.00%
+    rs2                              100.00%
+  immediates                         100.00%
+    I imm (min/max/0/-1/+/-)         100.00%
+    shift amount (0/31/mid)          100.00%
+    U imm (0/max/msb/low/high)       100.00%
+  load/store size and sign           100.00%
+    load type x sign bit             100.00%
+    store size                       100.00%
+    load size x byte lane            100.00%
+    store size x byte lane           100.00%
+  x0 write per class                 100.00%
+  back-to-back RAW                   100.00%
+  TOTAL (all covergroups)            100.00%
+====================================================
+==================== PIPELINE ======================
+  load-use stalls 7002, taken branches/jumps 33033 (2 cycles each)
+  forwarding, operand a / b          100.00%
+  double match, WB->ID bypass, x0    100.00%
+  load-use: class x operand          100.00%
+  forwarding into branch / store     100.00%
+  forwarding into an address         100.00%
+  in flight at a mid-run reset       100.00%
+  redirect kinds, squashed writes    100.00%
+  PIPELINE TOTAL                     100.00%
+====================================================
+bin-level coverage report: soak1/coverage_bins.txt
+
+[riscv_core_pipe]
+[ENV] seed=31337, 9 directed + 2000 random programs
+[ENV] 370333 instructions retired in 449755 cycles (CPI 1.21), 0 driver timeouts, 699 mid-run resets
+==================== SCOREBOARD ====================
+  programs:     2708 passed, 0 failed
+  instructions: 370333 compared, 0 mismatches
+  final state:  0 programs with register/memory differences
+  ref model illegal instructions: 0
+  SCOREBOARD CLEAN
+====================================================
+==================== COVERAGE ======================
+  retirements sampled: 370333
+  opcode                             100.00%
+  funct3/funct7 per opcode           100.00%
+    R-type ops                       100.00%
+    I-type ops                       100.00%
+    srli/srai                        100.00%
+    loads                            100.00%
+    stores                           100.00%
+    branches                         100.00%
+  ALU operations                     100.00%
+    each op                          100.00%
+    slt/sltu result 0 and 1          100.00%
+    sra keeps negative sign          100.00%
+  shift-imm kind x amount            100.00%
+  branch type x taken                100.00%
+    type x taken direction           100.00%
+  register usage                     100.00%
+    rd                               100.00%
+    rs1                              100.00%
+    rs2                              100.00%
+  immediates                         100.00%
+    I imm (min/max/0/-1/+/-)         100.00%
+    shift amount (0/31/mid)          100.00%
+    U imm (0/max/msb/low/high)       100.00%
+  load/store size and sign           100.00%
+    load type x sign bit             100.00%
+    store size                       100.00%
+    load size x byte lane            100.00%
+    store size x byte lane           100.00%
+  x0 write per class                 100.00%
+  back-to-back RAW                   100.00%
+  TOTAL (all covergroups)            100.00%
+====================================================
+==================== PIPELINE ======================
+  load-use stalls 7192, taken branches/jumps 33029 (2 cycles each)
+  forwarding, operand a / b          100.00%
+  double match, WB->ID bypass, x0    100.00%
+  load-use: class x operand          100.00%
+  forwarding into branch / store     100.00%
+  forwarding into an address         100.00%
+  in flight at a mid-run reset       100.00%
+  redirect kinds, squashed writes    100.00%
+  PIPELINE TOTAL                     100.00%
+====================================================
+bin-level coverage report: soak2/coverage_bins.txt

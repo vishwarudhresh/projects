@@ -1,0 +1,32 @@
+Mutation test snapshot (make mutate, riscv_core_pipe, Questa 2026.1) - 2026-12-29
+directed = failing directed programs; random = failing runs out of 100 random programs + 36 reset runs
+hang: the core stops retiring, so later programs never finish; the end-of-run count catches it
+
+mutant          directed   random  verdict   assertions fired  [bug]
+none                 0/9    0/136  clean     -  [control run: unmodified RTL]
+no_fwd_mem           9/9  136/136  CAUGHT    a_fetch_aligned  [no EX/MEM forwarding to rs1]
+no_fwd_wb            4/9   90/136  CAUGHT    -  [no WB forwarding to rs2]
+fwd_priority         1/9   33/136  CAUGHT    -  [older result (WB) wins over newer (EX/MEM)]
+fwd_x0               1/9   13/136  CAUGHT    a_load_addr_not_fwd_a  [forwards writes to x0]
+no_id_bypass         3/9   32/136  CAUGHT    -  [no WB->ID bypass on rs2]
+no_load_stall        3/9   82/136  CAUGHT    a_load_addr_not_fwd_a,a_load_addr_not_fwd_b,a_stall_exact  [no load-use stall]
+stall_rs1_only       2/9   27/136  CAUGHT    a_load_addr_not_fwd_b,a_stall_exact  [load-use check ignores rs2]
+stall_ifid           3/9   96/136  CAUGHT    a_stall_exact,a_stall_holds  [stall holds the PC but not IF/ID]
+no_flush_d           9/9  123/136  CAUGHT    a_fetch_aligned,a_flush_squashes  [taken branch leaves IF/ID alive]
+no_flush_e           9/9  123/136  CAUGHT    a_flush_squashes  [taken branch leaves ID/EX alive]
+store_raw            9/9  100/136  CAUGHT    a_fetch_aligned  [store data not forwarded]
+branch_raw           5/9   84/136  CAUGHT    -  [branch compares the unforwarded rs1]
+link_value           3/9  105/136  CAUGHT    -  [link value from the fetch PC]
+false_stall          0/9    0/136  CAUGHT    a_stall_exact  [LUI/AUIPC stall on stray rs1 bits (slow, not wrong)]
+store_base           1/9   28/136  CAUGHT    a_load_addr_not_fwd_a,a_stall_exact  [no stall when a store's base was just loaded]
+reset_store          0/9    1/136  CAUGHT    -  [a store in MEM still writes during reset]
+reset_exmem          0/9    1/136  CAUGHT    a_bubble_m_inert,a_bubble_w_inert,a_fetch_aligned,a_flush_squashes  [reset does not clear EX/MEM reg_write]
+stall_2bit           0/9    0/136  CAUGHT    a_stall_exact  [load-use compares 2 of 5 bits (slow, not wrong)]
+stall_itype          0/9    0/136  CAUGHT    a_stall_exact  [I-type stalls on stray rs2 bits (slow, not wrong)]
+dbg_rd               0/9  136/136  CAUGHT    -  [observation port reports the wrong rd]
+hang                 0/9     0/94  CAUGHT    -  [core stops retiring late in the run]
+MUTATION TEST PASSED
+
+real	5m48.734s
+user	7m1.096s
+sys	1m58.322s
