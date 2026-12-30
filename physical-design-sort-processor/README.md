@@ -50,6 +50,8 @@ A single `make` runs synthesis and every ICC2 stage, then `parse_reports.py` scr
 | Routing DRC violations | 0 | **0** |
 | A³D metric | 1.99e17 | **1.11e17** (44% lower) |
 
+The lowest A³D logged is 1.08e17 (hold uncertainty 0.07); the table shows the last run.
+
 Observations from the sweep:
 - Pushing utilization from 0.5 to 0.98 gave the biggest area win; the design still routed cleanly on four layers.
 - Metal3 as the top layer was less reliable: some high-utilization runs had DRCs or negative hold slack, so the final design uses Metal4.
