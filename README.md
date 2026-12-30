@@ -19,6 +19,11 @@ Block-level UVM environment with active and passive agents, BFMs, predictor, sco
 **[I2CMB controller verification](i2cmb-verification)** · *Jan – May 2026*
 Layered SystemVerilog testbench bridging Wishbone and I2C, with agents, predictor, scoreboard and coverage. Directed and constrained-random transfers: 179 checked per seed over 3 seeds, 0 mismatches, 100% functional coverage.
 
+## Physical design and HLS
+
+- **[RTL-to-GDS on GF180MCU](physical-design-sort-processor)**: DC and ICC2 flow with a 29-run sweep; 0 routing DRCs and 0 hold violations, A³D reduced 44% (setup timing not met)
+- **[FIR filter accelerator](fir-hls-accelerator)**: 16-tap SystemC design through Catapult HLS; 4.81 ns critical path at a 5 ns target
+
 ## Computer architecture
 
 | Project | When | Highlights |
