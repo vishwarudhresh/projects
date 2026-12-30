@@ -13,11 +13,11 @@ MS Computer Engineering at NC State (May 2027). RTL design, design verification 
 
 ## Verification
 
-**LC-3 processor UVM verification** · *Sep 2026 – present · team course project, code private*
-Layered UVM interface package for the Decode block (driver and monitor BFMs, agent, sequencer, configuration). Constrained-random opcode stimulus covering all 15 legal opcodes over 50 transactions.
+**[LC-3 Decode stage, UVM](lc3-decode-uvm)** · *Sep 2026 – present*
+Block-level UVM environment with active and passive agents, BFMs, predictor, scoreboard and coverage. 50 of 50 random instructions match, and all 12 implemented opcodes are covered. This part is my individual work; the full-processor testbench was a five-person team project and its code is private.
 
-**I2CMB controller verification** · *Jan – May 2026*
-Layered SystemVerilog testbench bridging Wishbone and I2C, with agents, predictor, scoreboard and coverage.
+**[I2CMB controller verification](i2cmb-verification)** · *Jan – May 2026*
+Layered SystemVerilog testbench bridging Wishbone and I2C, with agents, predictor, scoreboard and coverage. 132 transfers checked, 0 mismatches, 100% covergroup coverage.
 
 ## Computer architecture
 

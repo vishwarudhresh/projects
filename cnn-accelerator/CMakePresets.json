@@ -8,7 +8,7 @@
       "generator": "Unix Makefiles",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
-        "UNITY_ID": "vchand22",
+        "UNITY_ID": "your_unity_id",
         "CLASS": "ECE564",
         "DC_CLOCK_PER": "40.0"
       }

@@ -58,7 +58,6 @@ case (opcode)
 
 **How it was tested.** `test/control_tb.sv` (169 checks) is table-driven. It compares the full output vector per instruction, sweeps all funct3 values for load/store/branch, and checks that every one of the 119 undefined opcodes drives all zeros. `test/branch_unit_tb.sv` (17 checks) covers signed/unsigned boundaries (-1 vs 1, 0x80000000 vs 0x7FFFFFFF, equality for bge/bgeu).
 
-**Interview sentence.** "I split control into a main decoder for the instruction class and an ALU decoder for the operation, and I made sure bit 30 only means SUB for R-type, because in an I-type it's part of the immediate, so a naive decoder turns `addi -1` into a subtract."
 
 ---
 
@@ -90,7 +89,6 @@ assign pc_nxt  = jalr ? (alu_result & ~32'd1) :
 
 **How it was tested.** `asm.py --selftest` checks 18 encodings against known values. `test/core_smoke_tb.sv` runs `tests/unit/smoke.s` (addi with negative imm, add, sw/lw, lui, auipc, taken beq, jal, jalr return) and checks 10 registers plus the final PC.
 
-**Interview sentence.** "The single-cycle core has one clock edge per instruction and only three state elements: PC, register file and data memory. Branch and JAL targets get their own adder, so the ALU stays free for JALR's `rs1 + imm`."
 
 ---
 
@@ -149,7 +147,6 @@ end
 | `bge` implemented as `>` | t_branch |
 | JALR target bit 0 not cleared | t_jump |
 
-**Interview sentence.** "Each directed program carries its own expected results as annotations next to the code and signs off with a memory signature, and I checked the tests could find bugs by injecting four into the RTL and confirming the right test failed each time."
 
 ---
 
@@ -232,7 +229,6 @@ generator --gen2drv--> driver --(backdoor load + reset)--> riscv_core
 
 Mutation testing with random programs only (no directed, 100 programs): addi→SUB fails 100/100; bgeu-signed fails 15/100 with the diverging branch shown in context; the sh wrong-byte bug fails 42/100. It was 0/100 before the final-state check, and 24/100 before the short-offset fix.
 
-**Interview sentence.** "I built a UVM-style class testbench with a spec-level reference model as the predictor, and I tested the testbench itself with injected bugs. That's how I found the scoreboard could miss a wrong byte inside memory, because it only checked the store request on the port, so I added an end-of-program state compare."
 
 ---
 
@@ -264,7 +260,6 @@ Three rules make every loop end:
 
 **How it was tested.** Seed 1 on both cores: 681 programs each (9 directed, 500 random, 172 mid-run reset runs, see Step 8), 0 mismatches, 0 driver timeouts. Zero timeouts is the evidence that the loops always end.
 
-**Interview sentence.** "I added random loops, and the hard part was guaranteeing they end: a branch from outside could jump past the counter's initialization, so I retarget any such branch back to the init instruction."
 
 ---
 
@@ -344,7 +339,6 @@ Mutation test (`make mutate`: one bug per copy of the RTL, 9 directed programs, 
 
 The runner retries once if a simulation did not run, and never counts such a run as a catch. That matters here: Questa's `Read failure in vlm process` and a hang on the network drive were both seen. `SIM_TIMEOUT` ends a hung simulator, and `MUT_OUT` moves the builds to a local disk.
 
-**Interview sentence.** "I pipelined the core and reused the same testbench: the scoreboard compares instructions as they retire, so it doesn't care how many cycles they took. Then I injected 21 bugs. Three of them were needless stalls, which the scoreboard can't see because every result is still right, and only an assertion caught them."
 
 ---
 
@@ -374,4 +368,3 @@ The runner retries once if a simulation did not run, and never counts such a run
 
 **Still open.** Coverage doesn't gate the regression. The reference model was written alongside the RTL, so both could share a misreading of the spec. The official RISC-V architecture tests and synthesis haven't been run.
 
-**Interview sentence.** "After everything passed, I had the testbench itself reviewed, and it found that a core that hung near the end would still be reported clean, because the scoreboard only judged programs that had retired something, so now every program has to be accounted for."

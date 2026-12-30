@@ -1,0 +1,13 @@
+.DS_Store
+work/
+sim_work/
+qrun.out/
+transcript
+*.wlf
+*.ucdb
+*.vcd
+*.log
+*.o
+design.bin
+questa.ini
+riscv-processor/sim/
