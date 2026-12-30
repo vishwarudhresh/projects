@@ -17,7 +17,7 @@ MS Computer Engineering at NC State (May 2027). RTL design, design verification 
 Block-level UVM environment with active and passive agents, BFMs, predictor, scoreboard and coverage. 50 of 50 random instructions match, and all 12 implemented opcodes are covered. This part is my individual work; the full-processor testbench was a five-person team project and its code is private.
 
 **[I2CMB controller verification](i2cmb-verification)** · *Jan – May 2026*
-Layered SystemVerilog testbench bridging Wishbone and I2C, with agents, predictor, scoreboard and coverage. 132 transfers checked, 0 mismatches, 100% covergroup coverage.
+Layered SystemVerilog testbench bridging Wishbone and I2C, with agents, predictor, scoreboard and coverage. Directed and constrained-random transfers: 179 checked per seed over 3 seeds, 0 mismatches, 100% functional coverage.
 
 ## Computer architecture
 
@@ -31,7 +31,7 @@ Layered SystemVerilog testbench bridging Wishbone and I2C, with agents, predicto
 
 ## RTL and embedded
 
-- **[CNN convolution accelerator](cnn-accelerator)** (Fall 2025): 4×4 kernel over a 1024×1024 input, synthesized at a 40 ns clock
+- **[CNN convolution accelerator](cnn-accelerator)** (Fall 2025): 4×4 convolution, leaky ReLU and 2×2 pooling over a 1024×1024 image; all 6 full-size tests pass at 6.94M cycles per image
 - **IoT garment inventory system** (2024 – 2025): ESP32 device deployed in a textile factory, [IEEE DELCON 2024](https://ieeexplore.ieee.org/document/10866340)
 
 ## Skills

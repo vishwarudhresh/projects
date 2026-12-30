@@ -49,6 +49,7 @@ class i2cmb_coverage extends ncsu_component #(wb_transaction);
 
   covergroup cg_commands;
     option.per_instance = 1;
+    cp_cmd_wait:     coverpoint cov_trans.data iff (cov_trans.addr == 2'b10 && cov_trans.write_read == 0) { bins cmd = {8'h00}; }
     cp_cmd_set_bus:  coverpoint cov_trans.data iff (cov_trans.addr == 2'b10 && cov_trans.write_read == 0) { bins cmd = {8'h06}; }
     cp_cmd_start:    coverpoint cov_trans.data iff (cov_trans.addr == 2'b10 && cov_trans.write_read == 0) { bins cmd = {8'h04}; }
     cp_cmd_stop:     coverpoint cov_trans.data iff (cov_trans.addr == 2'b10 && cov_trans.write_read == 0) { bins cmd = {8'h05}; }

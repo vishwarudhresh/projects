@@ -36,7 +36,7 @@ module dut #(
   
   localparam CONV_DIM = IMAGE_SIZE - 3;
   localparam POOL_DIM = (CONV_DIM + 1) / 2;
-  localparam BATCH_SIZE = 10;
+  localparam BUF_ROWS = 5;   // a 4x4 window plus one row, so 2x2 pooling fits
   
   typedef enum logic [3:0] {
     IDLE,
@@ -58,13 +58,16 @@ module dut #(
   
   logic signed [7:0] filt [0:15];
   
-`ifdef SYNTHESIS
-  logic signed [7:0] lbuf [0:3][0:IMAGE_SIZE-1];
-  `define GET_PIXEL(row, col) lbuf[((row) & 11'h3)][(col)]
-`else
-  logic signed [7:0] data [0:IMAGE_SIZE-1][0:IMAGE_SIZE-1];
-  `define GET_PIXEL(row, col) data[(row)][(col)]
-`endif
+  // Circular line buffer. wr_row is the next row to fill; rd_row holds image row rc.
+  logic signed [7:0] lbuf [0:BUF_ROWS-1][0:IMAGE_SIZE-1];
+  logic [2:0] wr_row, rd_row;
+  logic [2:0] win [0:3];     // buffer rows under the current 4x4 window
+
+  function automatic logic [2:0] buf_row(input logic [2:0] base, input logic [2:0] offset);
+    logic [3:0] sum;
+    sum = base + offset;
+    return (sum >= BUF_ROWS) ? 3'(sum - BUF_ROWS) : sum[2:0];
+  endfunction
   
   logic [63:0] obuf;
   
@@ -80,7 +83,6 @@ module dut #(
   logic [1:0] po;
   logic [31:0] rdp, wrp;
   logic ordy, done, wact;
-  logic [3:0] rbat;
   
   logic [10:0] pr, pc;
   logic signed [7:0] p [0:15];
@@ -95,9 +97,9 @@ module dut #(
   logic [2:0] pi;
   logic signed [21:0] sfin;
 
-`ifdef SYNTHESIS
-  logic [1:0] nls;
-`endif
+  // Rows rc .. rc+4 must be in the buffer before row rc is processed.
+  logic need_row;
+  assign need_row = (rld < IMAGE_SIZE) && (rld < rc + BUF_ROWS);
 
   assign ready = rdy;
   assign input_CMD = icmd;
@@ -154,9 +156,7 @@ module dut #(
       RD_DONE: begin
         if (rdp < 32'h10)
           nxt = PREP;
-        else if (rld < 4)
-          nxt = PREP;
-        else if (rld < IMAGE_SIZE && rbat < BATCH_SIZE)
+        else if (need_row)
           nxt = PREP;
         else
           nxt = PROC;
@@ -165,7 +165,7 @@ module dut #(
       PROC: begin
         if (done)
           nxt = (ordy && !wact) ? WR_REQ : FINISH;
-        else if (rld < IMAGE_SIZE && (rld < (rc + BATCH_SIZE + 3)) && !wact)
+        else if (need_row && !wact)
           nxt = PREP;
         else if (ordy && !wact)
           nxt = WR_REQ;
@@ -221,15 +221,13 @@ module dut #(
       po <= '0;
       rdp <= '0;
       wrp <= '0;
-      rbat <= '0;
       ordy <= 1'b0;
       done <= 1'b0;
       wact <= 1'b0;
       obuf <= '0;
       psum <= '0;
-`ifdef SYNTHESIS
-      nls <= '0;
-`endif
+      wr_row <= '0;
+      rd_row <= '0;
     end else begin
       curr <= nxt;
       
@@ -254,15 +252,13 @@ module dut #(
             po <= '0;
             rdp <= 32'h0;
             wrp <= '0;
-            rbat <= '0;
             ordy <= 1'b0;
             done <= 1'b0;
             wact <= 1'b0;
             psum <= '0;
             iw <= '0;
-`ifdef SYNTHESIS
-            nls <= '0;
-`endif
+            wr_row <= '0;
+            rd_row <= '0;
           end
         end
         
@@ -274,8 +270,6 @@ module dut #(
         PREP: begin
           bn <= '0;
           bc <= '0;
-          if (rbat >= BATCH_SIZE)
-            rbat <= '0;
         end
         
         RD_REQ: begin
@@ -312,11 +306,7 @@ module dut #(
           end else begin
             ci = (bn * 8) + (7 - bc);
             if (ci < IMAGE_SIZE) begin
-`ifdef SYNTHESIS
-              lbuf[nls][ci] <= $signed(input_dout);
-`else
-              data[rld][ci] <= $signed(input_dout);
-`endif
+              lbuf[wr_row][ci] <= $signed(input_dout);
             end
             
             bc <= bc + 1;
@@ -330,10 +320,7 @@ module dut #(
                 rdp <= rdp + IMAGE_SIZE;
                 bn <= '0;
                 rld <= rld + 1;
-                rbat <= rbat + 1;
-`ifdef SYNTHESIS
-                nls <= nls + 1;
-`endif
+                wr_row <= buf_row(wr_row, 3'd1);
               end
             end
           end
@@ -343,30 +330,30 @@ module dut #(
           iw <= '0;
         end
         
-        PROC: begin
-          if (rld < IMAGE_SIZE && (rld < (rc + BATCH_SIZE + 3)) && !wact)
-            rbat <= '0;
-          
+        PROC: if (!need_row) begin
+          for (int i = 0; i < 4; i++)
+            win[i] = buf_row(rd_row, 3'(i) + {2'd0, po[1]});
+
           pr = rc + {10'd0, po[1]};
           pc = cc + {10'd0, po[0]};
           
           if (pr < CONV_DIM && pc < CONV_DIM) begin
-            p[0]  = `GET_PIXEL(pr + 0, pc + 0);
-            p[1]  = `GET_PIXEL(pr + 0, pc + 1);
-            p[2]  = `GET_PIXEL(pr + 0, pc + 2);
-            p[3]  = `GET_PIXEL(pr + 0, pc + 3);
-            p[4]  = `GET_PIXEL(pr + 1, pc + 0);
-            p[5]  = `GET_PIXEL(pr + 1, pc + 1);
-            p[6]  = `GET_PIXEL(pr + 1, pc + 2);
-            p[7]  = `GET_PIXEL(pr + 1, pc + 3);
-            p[8]  = `GET_PIXEL(pr + 2, pc + 0);
-            p[9]  = `GET_PIXEL(pr + 2, pc + 1);
-            p[10] = `GET_PIXEL(pr + 2, pc + 2);
-            p[11] = `GET_PIXEL(pr + 2, pc + 3);
-            p[12] = `GET_PIXEL(pr + 3, pc + 0);
-            p[13] = `GET_PIXEL(pr + 3, pc + 1);
-            p[14] = `GET_PIXEL(pr + 3, pc + 2);
-            p[15] = `GET_PIXEL(pr + 3, pc + 3);
+            p[0]  = lbuf[win[0]][pc + 0];
+            p[1]  = lbuf[win[0]][pc + 1];
+            p[2]  = lbuf[win[0]][pc + 2];
+            p[3]  = lbuf[win[0]][pc + 3];
+            p[4]  = lbuf[win[1]][pc + 0];
+            p[5]  = lbuf[win[1]][pc + 1];
+            p[6]  = lbuf[win[1]][pc + 2];
+            p[7]  = lbuf[win[1]][pc + 3];
+            p[8]  = lbuf[win[2]][pc + 0];
+            p[9]  = lbuf[win[2]][pc + 1];
+            p[10] = lbuf[win[2]][pc + 2];
+            p[11] = lbuf[win[2]][pc + 3];
+            p[12] = lbuf[win[3]][pc + 0];
+            p[13] = lbuf[win[3]][pc + 1];
+            p[14] = lbuf[win[3]][pc + 2];
+            p[15] = lbuf[win[3]][pc + 3];
             
             m[0]  = $signed(p[0])  * $signed(filt[0]);
             m[1]  = $signed(p[1])  * $signed(filt[1]);
@@ -466,8 +453,10 @@ module dut #(
             if (!done) begin
               if (cc >= (CONV_DIM - 1)) begin
                 cc <= '0;
-                if (rc < (CONV_DIM - 1))
+                if (rc < (CONV_DIM - 1)) begin
                   rc <= rc + 2;
+                  rd_row <= buf_row(rd_row, 3'd2);
+                end
               end else
                 cc <= cc + 2;
             end

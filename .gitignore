@@ -11,3 +11,5 @@ transcript
 design.bin
 questa.ini
 riscv-processor/sim/
+sim
+!sim/

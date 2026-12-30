@@ -10,18 +10,27 @@ generator --> wb_agent  --> Wishbone --> DUT (iicmb_m_wb) --> I2C bus <--> i2c_a
 
 - **Wishbone agent** drives register writes and reads, and waits for the interrupt after each command.
 - **I2C agent** models a slave at address 0x22 and separately monitors the bus.
-- **Predictor** rebuilds the expected I2C transfer from the register traffic. The **scoreboard** compares transfer length and data.
-- **Coverage** has 6 covergroups: registers, commands, FSM, status, slave address, and enable x command. A test plan (`i2cmb_test_plan.xml`) links to it.
+- **Predictor** rebuilds the expected I2C transfer from the register traffic. The **scoreboard** compares address, direction, length and data, and fails if an expected transfer never appears.
+- **Coverage** has 7 covergroups: registers, commands, FSM, status, slave address, enable x command, and the I2C transfers themselves (direction x length, direction x data, ordering). A test plan (`i2cmb_test_plan.xml`) links to it.
 
 ## Results
 
-Questa 2026.1, each test in `sim/testlist`: 132 transfers compared, 0 mismatches, 100% covergroup coverage.
+Questa 2026.1, three seeds in `sim/testlist`:
 
-Stimulus: a 32-byte write, a 32-byte read, 64 alternating write/read pairs, repeated START, an address nobody ACKs, an illegal command, and a disabled core.
+| | |
+|---|---|
+| Transfers compared | 179 per seed, 0 mismatches |
+| Functional coverage | 100%, 68 of 68 bins |
+| Code coverage of the IICMB core, seeds merged | 86% statement, 87% branch |
+
+As a check on the scoreboard, corrupting one address bit in the predictor makes all 179 comparisons fail.
+
+Stimulus:
+- **Directed:** a 32-byte write, a 32-byte read, 64 alternating write/read pairs, data corner values, repeated START, an address nobody ACKs, WAIT, a bus that does not exist, illegal commands, and a disabled core.
+- **Random:** 40 transfers per seed with random address, direction, length (1 to 8 bytes) and data.
 
 Known limits:
-- The stimulus is directed, so the three seeds run the same sequence.
-- The scoreboard does not compare the slave address or direction.
+- There is no second bus master, so arbitration loss is not tested.
 - The back-to-back START step triggers the core's own "Second Start command!" assertion once per run, which Questa counts as one error.
 
 ## Layout and running

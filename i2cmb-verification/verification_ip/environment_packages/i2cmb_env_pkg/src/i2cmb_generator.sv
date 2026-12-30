@@ -36,7 +36,51 @@ class i2cmb_generator extends ncsu_component#(.T(wb_transaction));
     i2c_agt.bl_put(i2c_trans);
   endtask
 
+  // One transfer with n data bytes. Only slave 0x22 answers; for any other
+  // address the transfer ends after the address byte is not acknowledged.
+  task do_transfer(bit [6:0] addr, bit read, bit [7:0] bytes[]);
+    bit present = (addr == 7'h22);
+    if (read && present)
+      foreach (bytes[i]) push_i2c_byte(bytes[i]);
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h04));            // START
+    wb_agt.bl_put(create_wb_write(2'b01, {addr, read}));
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h01));            // address byte
+    if (present)
+      foreach (bytes[i])
+        if (read) begin
+          wb_agt.bl_put(create_wb_write(2'b10, (i == bytes.size() - 1) ? 8'h03 : 8'h02));
+          wb_agt.bl_put(create_wb_read(2'b01));
+        end else begin
+          wb_agt.bl_put(create_wb_write(2'b01, bytes[i]));
+          wb_agt.bl_put(create_wb_write(2'b10, 8'h01));
+        end
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h05));            // STOP
+  endtask
+
+  // Seed-dependent address, direction, length and data.
+  task random_transfers(int count);
+    bit [6:0] addr;
+    bit       read;
+    int       len;
+    bit [7:0] bytes[];
+    repeat (count) begin
+      if (!std::randomize(addr, read, len) with {
+            addr dist { 7'h22 := 4, [7'h08:7'h21] :/ 1, [7'h23:7'h77] :/ 1 };
+            len inside {[1:8]};
+          })
+        ncsu_fatal("i2cmb_generator", "randomize failed");
+      bytes = new[len];
+      foreach (bytes[i])
+        if (!std::randomize(bytes[i]) with {
+              bytes[i] dist { 8'h00 := 1, [8'h01:8'hFE] :/ 6, 8'hFF := 1 };
+            })
+          ncsu_fatal("i2cmb_generator", "randomize failed");
+      do_transfer(addr, read, bytes);
+    end
+  endtask
+
   virtual task run();
+    bit [7:0] corner[];
 
     // ==============================================================
     // STEP 0 — Read CSR before any write → cp_csr_reset
@@ -173,6 +217,27 @@ class i2cmb_generator extends ncsu_component#(.T(wb_transaction));
     wb_agt.bl_put(create_wb_write(2'b10, 8'h01));   // WRITE (send addr)
     wb_agt.bl_put(create_wb_write(2'b10, 8'h07));   // ILLEGAL → ERR + IRQ or timeout
     wb_agt.bl_put(create_wb_write(2'b10, 8'h05));   // STOP
+
+    // ==============================================================
+    // EDGE CASE G - WAIT command, SET BUS to a bus that does not exist,
+    // and a READ command with no START before it
+    // ==============================================================
+    wb_agt.bl_put(create_wb_write(2'b01, 8'h00));   // 0 ms: shortest wait
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h00));   // WAIT
+    wb_agt.bl_put(create_wb_write(2'b01, 8'h05));   // only bus 0 exists
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h06));   // SET BUS -> ERR
+    wb_agt.bl_put(create_wb_write(2'b01, 8'h00));
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h06));   // back to bus 0
+    wb_agt.bl_put(create_wb_write(2'b10, 8'h03));   // READ while idle -> ERR
+
+    // ==============================================================
+    // TEST 4 - Data corners in both directions, then random transfers
+    // ==============================================================
+    corner = '{8'h00}; do_transfer(7'h22, 0, corner); do_transfer(7'h22, 1, corner);
+    corner = '{8'hFF}; do_transfer(7'h22, 0, corner); do_transfer(7'h22, 1, corner);
+    corner = '{8'hA5}; do_transfer(7'h22, 0, corner); do_transfer(7'h22, 1, corner);
+    do_transfer(7'h7F, 1, corner);                  // read, nobody answers
+    random_transfers(40);
 
     // ==============================================================
     // EDGE CASE F — Disabled state → cg_cross EN=0 side

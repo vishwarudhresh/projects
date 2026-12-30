@@ -4,16 +4,8 @@
 # Each entry produces <test_name>.ucdb in the sim directory.
 # =============================================================
 
-# Directed test: fixed seed, exercises all 20 test plan items
-# via the comprehensive i2cmb_generator stimulus sequence.
-# Covers: all register bins, all commands, FSM transitions,
-# repeated start, NAK error, ERR status, cross coverage.
+# Every entry runs the directed sequence plus 40 random transfers.
+# The seed decides the random address, direction, length and data.
 test_directed 123456
-
-# Random test 1: different seed to hit alternate stimulus
-# ordering and maximize code coverage on RTL branches.
 test_random_1 999999
-
-# Random test 2: additional seed for cross-coverage closure
-# and to exercise any seed-dependent corner cases.
 test_random_2 555555

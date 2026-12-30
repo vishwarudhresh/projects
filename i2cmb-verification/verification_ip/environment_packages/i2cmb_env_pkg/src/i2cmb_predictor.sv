@@ -52,10 +52,10 @@ class i2cmb_predictor extends ncsu_component#(.T(wb_transaction));
           end
         end
         8'h05: begin // STOP
-          if (current_trans != null && scoreboard != null) begin
+          // Without a complete address byte there is no transfer to expect.
+          if (current_trans != null && address_captured && scoreboard != null)
             scoreboard.nb_transport(current_trans, unused_output);
-            current_trans = null;
-          end
+          current_trans = null;
         end
       endcase
     end
