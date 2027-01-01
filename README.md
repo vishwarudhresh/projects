@@ -5,7 +5,7 @@ MS Computer Engineering at NC State (May 2027). RTL design, design verification 
 [LinkedIn](https://www.linkedin.com/in/vishwa-rudhresh/) · vishwarudhresh@gmail.com
 
 ## Featured: RV32I processor, single-cycle and 5-stage pipelined
-*May 2026 – present · Verilog, SystemVerilog · [code](riscv-processor)*
+*May 2026 – Nov 2026 · Verilog, SystemVerilog · [code](riscv-processor)*
 
 - Two from-scratch cores sharing the same blocks, with forwarding, load-use stalls and branch flushes in the pipeline
 - One class-based testbench for both: constrained-random programs, reference model, scoreboard, functional coverage
@@ -13,7 +13,7 @@ MS Computer Engineering at NC State (May 2027). RTL design, design verification 
 
 ## Verification
 
-**[LC-3 Decode stage, UVM](lc3-decode-uvm)** · *Sep 2026 – present*
+**[LC-3 Decode stage, UVM](lc3-decode-uvm)** · *Sep 2026 – Nov 2026*
 Block-level UVM environment with active and passive agents, BFMs, predictor, scoreboard and coverage. 50 of 50 random instructions match, and all 12 implemented opcodes are covered. This part is my individual work; the full-processor testbench was a five-person team project and its code is private.
 
 **[I2CMB controller verification](i2cmb-verification)** · *Jan – May 2026*
